@@ -1,0 +1,1 @@
+self.CONFIG={"fb":{"apiKey":"AIzaSyBShNQHescqUrv4OKusxpD17B8LxtZnTzI","authDomain":"sistema-mao-amiga.firebaseapp.com","projectId":"sistema-mao-amiga","appId":"1:197330114873:web:71e681c642386dd0f1b0e8"},"v":"myb06tl8"};
