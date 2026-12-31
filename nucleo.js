@@ -32,9 +32,42 @@ function prazosParceria(p){const R=[];if(!p.fim)return R;const ini=p.liberacao||
  const n=+p.prazoFinal||30;R.push({k:'objeto',nome:'Prestação de contas final',data:mais(p.fim,n),base:n===30?'Até 30 dias do fim da vigência. Dec. 59.646/2023, art. 66, I':'Até '+n+' dias do fim da vigência, prazo informado no cadastro'});
  if(p.notifFin)R.push({k:'financeiro',nome:'Relatório final de execução financeira',data:mais(p.notifFin,60),base:'Dec. 59.646/2023, art. 66, II'});
  return R.map(x=>({...x,feito:(p.entregas||{})[x.k]||''})).sort((a,b)=>a.data<b.data?-1:1)}
-const CHK=[['Para assinar o termo',[['plano','Plano de trabalho aprovado'],['cert','Certidões e documentos da entidade em dia'],['conta','Conta bancária específica aberta'],['termo','Termo assinado'],['publ','Extrato do termo publicado']]],
-['Durante a execução',[['nota','Notas e recibos no nome da associação, com número da parceria'],['banco','Pagamentos feitos pela conta específica'],['prova','Listas de presença, fotos e registros das atividades (art. 56, III)']]],
-['Na prestação de contas',[['metas','Demonstração do alcance das metas (art. 56, I)'],['acoes','Descrição das ações realizadas (art. 56, II)'],['contr','Comprovação da contrapartida, se houver (art. 56, IV)'],['extr','Extrato da conta específica (art. 57, III)'],['bens','Relação de bens adquiridos, se houver (art. 57, V)'],['saldo','Comprovante de devolução do saldo, se houver (art. 57, II)']]]];
+/* Checklist da Lei 13.019/2014. Item: [chave, nome, base legal, {na: pode não se aplicar, doc: tipos em Documentos, rel: relatório, fim: só na prestação final}]. Grupo com 1 no fim vale para a parceria toda; os outros são por prestação de contas. */
+const CHK=[['Para assinar a parceria',[
+['plano','Plano de trabalho aprovado','Lei 13.019, arts. 22 e 35, IV'],
+['cnpj','Cartão do CNPJ ativo','Lei 13.019, art. 33, V, a',{doc:['Cartão CNPJ']}],
+['estat','Estatuto registrado e alterações','Lei 13.019, art. 34, III',{doc:['Estatuto social']}],
+['ata','Ata de eleição da diretoria atual','Lei 13.019, art. 34, V',{doc:['Ata de eleição da diretoria']}],
+['dirig','Relação dos dirigentes, com endereço, RG e CPF','Lei 13.019, art. 34, VI',{doc:['Relação de dirigentes']}],
+['end','Comprovante de que funciona no endereço informado','Lei 13.019, art. 34, VII',{doc:['Comprovante de endereço']}],
+['cert','Certidões fiscais, previdenciária, tributária e de dívida ativa','Lei 13.019, art. 34, II',{doc:['Certidão federal','Certidão estadual','Certidão municipal','Certidão do FGTS','Certidão trabalhista']}],
+['conta','Conta bancária específica, sem tarifa','Lei 13.019, art. 51'],
+['termo','Termo assinado','Lei 13.019, art. 42'],
+['publ','Extrato do termo publicado','Lei 13.019, art. 38']],1],
+['Durante a execução',[
+['transp','Parceria divulgada na internet e na sede','Lei 13.019, art. 11'],
+['banco','Pagamentos por transferência, saindo da conta específica','Lei 13.019, art. 53'],
+['nota','Notas, recibos e comprovantes de pagamento','Lei 13.019, art. 64, § 2º. Dec. 59.646/2023, art. 57, VI'],
+['equipe','Holerites e encargos da equipe paga com o recurso','Lei 13.019, art. 46, I. Dec. 59.646/2023, art. 57, VI',{na:1}],
+['prova','Listas de presença, fotos e registros das atividades','Lei 13.019, art. 64. Dec. 59.646/2023, art. 56, III']]],
+['Relatório de execução do objeto',[
+['acoes','Relatório de execução do objeto assinado','Lei 13.019, art. 66, I. Dec. 59.646/2023, art. 56, II',{rel:'obj'}],
+['metas','Comparação das metas previstas com as alcançadas','Lei 13.019, art. 66, I. Dec. 59.646/2023, art. 56, I'],
+['just','Justificativa das metas não cumpridas','Lei 13.019, art. 64, § 1º. Dec. 59.646/2023, art. 56, § 4º',{na:1}],
+['impac','Impacto social, satisfação do público e continuidade das ações','Lei 13.019, art. 67, § 4º. Dec. 59.646/2023, art. 56, § 1º'],
+['contr','Comprovação da contrapartida em bens e serviços','Lei 13.019, art. 35, § 1º. Dec. 59.646/2023, art. 56, IV',{na:1}]]],
+['Relatório de execução financeira',[
+['fin','Relatório de execução financeira assinado','Lei 13.019, art. 66, II. Dec. 59.646/2023, art. 57, I',{rel:'fin'}],
+['extr','Extrato da conta específica e dos rendimentos','Lei 13.019, art. 51. Dec. 59.646/2023, art. 57, III'],
+['concil','Pagamentos conferidos com o extrato','Dec. 59.646/2023, art. 58, II'],
+['rateio','Memória de cálculo das despesas divididas com outra fonte','Dec. 59.646/2023, art. 57, IV',{na:1}],
+['bens','Relação de bens comprados','Lei 13.019, arts. 35, § 5º, e 36. Dec. 59.646/2023, art. 57, V',{na:1}],
+['saldo','Comprovante de devolução do saldo, em até 30 dias do término','Lei 13.019, art. 52. Dec. 59.646/2023, art. 57, II',{na:1,fim:1}]]],
+['Entrega e análise',[
+['prot','Protocolo de entrega da prestação de contas','Lei 13.019, art. 69'],
+['saneia','Resposta à notificação do órgão, em até 45 dias','Lei 13.019, art. 70, § 1º',{na:1}],
+['parec','Parecer do gestor ou decisão sobre as contas','Lei 13.019, arts. 67 e 69, § 5º'],
+['guarda','Documentos originais guardados por 10 anos','Lei 13.019, art. 68, parágrafo único']]]];
 function lerOFX(t){const g=(b,k)=>(b.match(new RegExp('<'+k+'>([^<\\r\\n]*)','i'))||[])[1]?.trim()||'';
  return t.split(/<STMTTRN>/i).slice(1).map(b=>{b=b.split(/<\/STMTTRN>|<\/BANKTRANLIST>/i)[0];const d=g(b,'DTPOSTED'),raw=g(b,'TRNAMT'),v=raw.includes(',')?num(raw):r2(raw);return{fitid:g(b,'FITID'),data:d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8),valor:Math.abs(v),tipo:v<0?'despesa':'receita',desc:g(b,'MEMO')||g(b,'NAME')||'Movimento do extrato'}}).filter(x=>x.valor&&/^\d{4}-\d\d-\d\d$/.test(x.data))}
 function casar(ext,lancs,contaId){const uso=new Set(),ja=new Set(lancs.filter(l=>l.contaId===contaId||l.contaDest===contaId).flatMap(l=>[l.fitid,l.fitidDest]).filter(Boolean));
